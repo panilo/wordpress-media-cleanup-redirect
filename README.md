@@ -1,4 +1,4 @@
-# WordPress Media Cleanup Redirect
+# Media Cleanup Redirect
 
 Finds media by **title** (the media friendly name, not the file name), detaches it from its parent post, adds a 301 redirect to a new URL with the [Redirection](https://wordpress.org/plugins/redirection/) plugin, and deletes the media.
 
@@ -26,7 +26,7 @@ The redirect is created before the deletion because the web server serves existi
 
 ## Install
 
-Copy this folder to `wp-content/plugins/` and activate it.
+Copy the `media-cleanup-redirect` folder to `wp-content/plugins/` and activate it.
 
 ## Releases
 

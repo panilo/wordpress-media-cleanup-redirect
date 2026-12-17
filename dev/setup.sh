@@ -22,8 +22,8 @@ wp core install --url=http://localhost:8089 --title="MCR dev" --admin_user=admin
 wp rewrite structure '/%postname%/'
 wp plugin install redirection --activate
 wp redirection database install
-wp plugin activate wordpress-media-cleanup-redirect
-wp eval-file wp-content/plugins/wordpress-media-cleanup-redirect/dev/seed.php
+wp plugin activate media-cleanup-redirect
+wp eval-file wp-content/plugins/media-cleanup-redirect/dev/seed.php
 
 cat <<'EOF'
 

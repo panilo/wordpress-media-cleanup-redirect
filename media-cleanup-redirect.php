@@ -1,12 +1,12 @@
 <?php
 /**
- * Plugin Name: WordPress Media Cleanup Redirect
+ * Plugin Name: Media Cleanup Redirect
  * Description: Finds media by title pattern, detaches it, adds a 301 redirect (Redirection plugin) to a new URL and deletes it. Includes a dry-run mode, a WP-CLI command and an admin page.
  * Version:     1.0.0
  * Requires PHP: 7.4
  * License:     MIT
  * License URI: https://opensource.org/license/mit
- * Text Domain: wordpress-media-cleanup-redirect
+ * Text Domain: media-cleanup-redirect
  */
 
 defined( 'ABSPATH' ) || exit;
