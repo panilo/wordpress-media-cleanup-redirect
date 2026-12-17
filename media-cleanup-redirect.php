@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Media Cleanup Redirect
  * Description: Finds media by title pattern, detaches it, adds a 301 redirect (Redirection plugin) to a new URL and deletes it. Includes a dry-run mode, a WP-CLI command and an admin page.
- * Version:     1.0.0
+ * Version:     1.0.5
  * Requires PHP: 7.4
  * License:     MIT
  * License URI: https://opensource.org/license/mit
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MCR_VERSION', '1.0.0' );
+define( 'MCR_VERSION', '1.0.5' );
 define( 'MCR_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once MCR_DIR . 'includes/class-mcr-core.php';
