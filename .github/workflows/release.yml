@@ -20,7 +20,7 @@ jobs:
         run: |
           set -eu
           mkdir -p package/media-cleanup-redirect/includes
-          cp media-cleanup-redirect.php README.md LICENSE package/media-cleanup-redirect/
+          cp media-cleanup-redirect.php README.md readme.txt LICENSE package/media-cleanup-redirect/
           cp includes/*.php package/media-cleanup-redirect/includes/
           if [ "$GITHUB_EVENT_NAME" = push ] && [[ "$GITHUB_REF" == refs/tags/* ]]; then
             case "$GITHUB_REF_NAME" in
@@ -31,15 +31,18 @@ jobs:
               *[!0-9A-Za-z.+_-]*) echo "Release tag contains invalid version characters." >&2; exit 1 ;;
             esac
             plugin=package/media-cleanup-redirect/media-cleanup-redirect.php
+            readme=package/media-cleanup-redirect/readme.txt
             if [ "$(grep -c '^ \* Version: ' "$plugin" || true)" -ne 1 ] ||
-               [ "$(grep -c "^define( 'MCR_VERSION', '[^']*' );$" "$plugin" || true)" -ne 1 ]; then
-              echo "Expected exactly one plugin version header and MCR_VERSION definition." >&2
+               [ "$(grep -c "^define( 'MCR_VERSION', '[^']*' );$" "$plugin" || true)" -ne 1 ] ||
+               [ "$(grep -c '^Stable tag: ' "$readme" || true)" -ne 1 ]; then
+              echo "Expected one plugin version header, MCR_VERSION definition, and readme stable tag." >&2
               exit 1
             fi
             sed -i \
               -e "s/^ \* Version: .*/ * Version:     $version/" \
               -e "s/^define( 'MCR_VERSION', '[^']*' );$/define( 'MCR_VERSION', '$version' );/" \
-              "$plugin"
+              -e "s/^Stable tag: .*/Stable tag: $version/" \
+              "$plugin" "$readme"
           fi
           cd package
           zip -qr ../media-cleanup-redirect.zip media-cleanup-redirect
