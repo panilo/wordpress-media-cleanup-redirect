@@ -32,7 +32,7 @@ Copy this folder to `wp-content/plugins/` and activate it.
 
 GitHub Actions builds an installable ZIP for each push to `main`, pull request, and manual run. Download the ZIP from the workflow run.
 
-To publish a release, create and publish a GitHub release with a tag such as `v1.0.0`. The workflow builds a ZIP from that tag and sets both version fields in the ZIP to `1.0.0`. It does not update the repository files. The workflow attaches the ZIP to the published release. The release remains published if the build fails.
+To publish a release, push a new tag such as `v1.0.0`. The workflow builds a ZIP from that tag and sets both version fields in the ZIP to `1.0.0`. It does not update the repository files. The workflow creates a release with generated release notes and attaches the ZIP before publication.
 
 ## WP-CLI
 
