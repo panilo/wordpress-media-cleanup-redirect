@@ -32,7 +32,7 @@ Copy this folder to `wp-content/plugins/` and activate it.
 
 GitHub Actions builds an installable ZIP for each push to `main`, pull request, and manual run. Download the ZIP from the workflow run.
 
-To publish a release, update the version in the plugin header and `MCR_VERSION`. Merge the change to `main`. Create and push a matching tag, such as `v1.0.0`. The workflow creates a GitHub release and attaches the ZIP. A tag that does not match the plugin header fails the build.
+To publish a release, update the version in the plugin header and `MCR_VERSION`. Merge the change to `main`. Create and publish a GitHub release with a matching tag, such as `v1.0.0`. The workflow builds a ZIP from that tag and attaches it to the published release. A tag that does not match the plugin header fails the build. The release remains published if the build fails.
 
 ## WP-CLI
 
