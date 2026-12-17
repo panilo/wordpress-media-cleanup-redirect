@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts a local WordPress at http://localhost:8089 (admin / admin) with Redirection,
-# this plugin and sample PDFs. Usage: dev/setup.sh [down]
+# Plugin Check, this plugin and sample PDFs. Usage: dev/setup.sh [down]
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -22,6 +22,7 @@ wp core install --url=http://localhost:8089 --title="MCR dev" --admin_user=admin
 wp rewrite structure '/%postname%/'
 wp plugin install redirection --activate
 wp redirection database install
+wp plugin install plugin-check --activate
 wp plugin activate media-cleanup-redirect
 wp eval-file wp-content/plugins/media-cleanup-redirect/dev/seed.php
 
@@ -29,5 +30,6 @@ cat <<'EOF'
 
 Ready: http://localhost:8089/wp-admin (admin / admin)
 Try:   docker compose -f dev/docker-compose.yml run --rm cli wp mcr clean "catalogo wedding" --to=https://example.com/new
+Check: docker compose -f dev/docker-compose.yml run --rm cli wp plugin check media-cleanup-redirect --require=wp-content/plugins/plugin-check/cli.php --exclude-directories=dev
 Reset: dev/setup.sh down
 EOF

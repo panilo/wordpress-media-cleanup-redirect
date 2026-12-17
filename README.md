@@ -68,10 +68,34 @@ Go to **Tools > Media Cleanup**. Fill in the form and click **Preview (dry-run)*
 `dev/` has a Docker setup (WordPress, MariaDB, WP-CLI) with the plugin mounted from this folder. It needs Docker.
 
 ```
-dev/setup.sh        # starts WordPress at http://localhost:8089 (admin / admin), installs Redirection, adds sample PDFs
+dev/setup.sh        # starts WordPress at http://localhost:8089 (admin / admin), installs Redirection and Plugin Check, adds sample PDFs
 docker compose -f dev/docker-compose.yml run --rm cli wp mcr clean "catalogo wedding" --to=https://example.com/new
 dev/setup.sh down   # removes the containers and data
 ```
+
+### Plugin Check
+
+Run [Plugin Check](https://wordpress.org/plugins/plugin-check/) for every development change. The setup script installs and activates it. If your existing development site does not have it, install it with:
+
+```
+docker compose -f dev/docker-compose.yml run --rm cli wp plugin install plugin-check --activate
+```
+
+If Plugin Check is installed but inactive, activate it with:
+
+```
+docker compose -f dev/docker-compose.yml run --rm cli wp plugin activate plugin-check
+```
+
+Run the static and runtime checks:
+
+```
+docker compose -f dev/docker-compose.yml run --rm cli wp plugin check media-cleanup-redirect --require=wp-content/plugins/plugin-check/cli.php --exclude-directories=dev
+```
+
+The `--require` option enables runtime checks. The command excludes `dev/` because release packages do not contain it. Warnings for `.github` and `AGENTS.md` also apply only to the source tree.
+
+Fix all errors and review all warnings. Plugin Check can return exit status zero even when it reports errors. Read the output before you submit a change.
 
 ## Warning
 
