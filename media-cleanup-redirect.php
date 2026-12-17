@@ -4,8 +4,8 @@
  * Description: Finds media by title pattern, detaches it, adds a 301 redirect (Redirection plugin) to a new URL and deletes it. Includes a dry-run mode, a WP-CLI command and an admin page.
  * Version:     1.0.0
  * Requires PHP: 7.4
- * License:     GPL-2.0-or-later
- * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * License:     MIT
+ * License URI: https://opensource.org/license/mit
  * Text Domain: media-cleanup-redirect
  */
 

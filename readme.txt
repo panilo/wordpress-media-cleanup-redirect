@@ -1,8 +1,8 @@
 === Media Cleanup Redirect ===
 Stable tag: 1.0.3
 Requires PHP: 7.4
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+License: MIT
+License URI: https://opensource.org/license/mit
 
 Finds media by title pattern, detaches it, adds a 301 redirect through Redirection, and deletes it.
 
