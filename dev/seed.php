@@ -1,5 +1,5 @@
 <?php
-// Test data. Run with: wp eval-file wp-content/plugins/wordpress-media-cleanup-redirect/dev/seed.php
+// Test data. Run with: wp eval-file wp-content/plugins/media-cleanup-redirect/dev/seed.php
 $parent = wp_insert_post( array( 'post_title' => 'Parent', 'post_status' => 'publish' ) );
 
 $media = array(

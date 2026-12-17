@@ -19,9 +19,9 @@ jobs:
       - name: Build and verify ZIP
         run: |
           set -eu
-          mkdir -p package/wordpress-media-cleanup-redirect/includes
-          cp wordpress-media-cleanup-redirect.php README.md LICENSE package/wordpress-media-cleanup-redirect/
-          cp includes/*.php package/wordpress-media-cleanup-redirect/includes/
+          mkdir -p package/media-cleanup-redirect/includes
+          cp media-cleanup-redirect.php README.md LICENSE package/media-cleanup-redirect/
+          cp includes/*.php package/media-cleanup-redirect/includes/
           if [ "$GITHUB_EVENT_NAME" = push ] && [[ "$GITHUB_REF" == refs/tags/* ]]; then
             case "$GITHUB_REF_NAME" in
               v[0-9]*) version="${GITHUB_REF_NAME#v}" ;;
@@ -30,7 +30,7 @@ jobs:
             case "$version" in
               *[!0-9A-Za-z.+_-]*) echo "Release tag contains invalid version characters." >&2; exit 1 ;;
             esac
-            plugin=package/wordpress-media-cleanup-redirect/wordpress-media-cleanup-redirect.php
+            plugin=package/media-cleanup-redirect/media-cleanup-redirect.php
             if [ "$(grep -c '^ \* Version: ' "$plugin" || true)" -ne 1 ] ||
                [ "$(grep -c "^define( 'MCR_VERSION', '[^']*' );$" "$plugin" || true)" -ne 1 ]; then
               echo "Expected exactly one plugin version header and MCR_VERSION definition." >&2
@@ -42,14 +42,14 @@ jobs:
               "$plugin"
           fi
           cd package
-          zip -qr ../wordpress-media-cleanup-redirect.zip wordpress-media-cleanup-redirect
+          zip -qr ../media-cleanup-redirect.zip media-cleanup-redirect
           cd ..
-          unzip -t wordpress-media-cleanup-redirect.zip
+          unzip -t media-cleanup-redirect.zip
 
       - uses: actions/upload-artifact@v7
         with:
-          name: wordpress-media-cleanup-redirect
-          path: wordpress-media-cleanup-redirect.zip
+          name: media-cleanup-redirect
+          path: media-cleanup-redirect.zip
           if-no-files-found: error
 
   release:
@@ -61,10 +61,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: wordpress-media-cleanup-redirect
+          name: media-cleanup-redirect
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" wordpress-media-cleanup-redirect.zip --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" media-cleanup-redirect.zip --verify-tag --generate-notes
