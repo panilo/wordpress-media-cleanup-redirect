@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Shared logic used by both the WP-CLI command and the admin page.
  */
-class MCR_Core {
+class WEBBAME_MCR_Core {
 
 	const MIN_PATTERN_LENGTH = 3;
 
@@ -37,7 +37,7 @@ class MCR_Core {
 	public static function validate_target( $target ) {
 		$target = trim( (string) $target );
 		if ( '' === $target ) {
-			return new WP_Error( 'mcr_target', 'The target URL is required.' );
+			return new WP_Error( 'webbame_mcr_target', 'The target URL is required.' );
 		}
 		if ( 0 === strpos( $target, '/' ) && 0 !== strpos( $target, '//' ) ) {
 			return esc_url_raw( $target );
@@ -45,7 +45,7 @@ class MCR_Core {
 		if ( preg_match( '#^https?://#i', $target ) && wp_http_validate_url( $target ) ) {
 			return esc_url_raw( $target );
 		}
-		return new WP_Error( 'mcr_target', 'The target must be an absolute http(s) URL or a path starting with "/".' );
+		return new WP_Error( 'webbame_mcr_target', 'The target must be an absolute http(s) URL or a path starting with "/".' );
 	}
 
 	/**
@@ -60,19 +60,27 @@ class MCR_Core {
 
 		$pattern = trim( (string) $pattern );
 		if ( strlen( $pattern ) < self::MIN_PATTERN_LENGTH ) {
-			return new WP_Error( 'mcr_pattern', sprintf( 'The pattern must be at least %d characters long.', self::MIN_PATTERN_LENGTH ) );
+			return new WP_Error( 'webbame_mcr_pattern', sprintf( 'The pattern must be at least %d characters long.', self::MIN_PATTERN_LENGTH ) );
 		}
 
-		$sql  = "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND LOWER(post_title) LIKE LOWER(%s)";
-		$args = array( '%' . $wpdb->esc_like( $pattern ) . '%' );
-
-		$mime = trim( (string) $mime );
+		$title_like = '%' . $wpdb->esc_like( $pattern ) . '%';
+		$mime       = trim( (string) $mime );
 		if ( '' !== $mime ) {
-			$sql   .= ' AND post_mime_type LIKE %s';
-			$args[] = $wpdb->esc_like( $mime ) . '%';
+			$ids = $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND LOWER(post_title) LIKE LOWER(%s) AND post_mime_type LIKE %s ORDER BY ID ASC",
+					$title_like,
+					$wpdb->esc_like( $mime ) . '%'
+				)
+			);
+		} else {
+			$ids = $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND LOWER(post_title) LIKE LOWER(%s) ORDER BY ID ASC",
+					$title_like
+				)
+			);
 		}
-
-		$ids = $wpdb->get_col( $wpdb->prepare( $sql . ' ORDER BY ID ASC', $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		return array_map( 'intval', $ids );
 	}
 
@@ -99,10 +107,10 @@ class MCR_Core {
 		);
 
 		if ( ! self::redirection_available() ) {
-			return new WP_Error( 'mcr_redirection', 'The Redirection plugin must be installed and active.' );
+			return new WP_Error( 'webbame_mcr_redirection', 'The Redirection plugin must be installed and active.' );
 		}
 		if ( ! self::redirection_tables_exist() ) {
-			return new WP_Error( 'mcr_redirection', 'The Redirection database tables are missing. Finish the Redirection setup in Tools > Redirection first.' );
+			return new WP_Error( 'webbame_mcr_redirection', 'The Redirection database tables are missing. Finish the Redirection setup in Tools > Redirection first.' );
 		}
 
 		$target = self::validate_target( $target );
@@ -247,8 +255,7 @@ class MCR_Core {
 			return 'same-as-target';
 		}
 
-		$table = $wpdb->prefix . 'redirection_items';
-		$found = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE url = %s LIMIT 1", $path ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}redirection_items WHERE url = %s LIMIT 1", $path ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return $found ? 'exists' : 'will-create';
 	}
 
@@ -273,25 +280,23 @@ class MCR_Core {
 	private static function resolve_group_id( $requested ) {
 		global $wpdb;
 
-		$table = $wpdb->prefix . 'redirection_groups';
-
 		if ( $requested > 0 ) {
-			$exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE id = %d", $requested ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			return $exists ? (int) $exists : new WP_Error( 'mcr_group', sprintf( 'Redirection group %d does not exist.', $requested ) );
+			$exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}redirection_groups WHERE id = %d", $requested ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			return $exists ? (int) $exists : new WP_Error( 'webbame_mcr_group', sprintf( 'Redirection group %d does not exist.', $requested ) );
 		}
 
 		if ( function_exists( 'red_get_options' ) ) {
 			$options = red_get_options();
 			if ( ! empty( $options['last_group_id'] ) ) {
-				$exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE id = %d", (int) $options['last_group_id'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}redirection_groups WHERE id = %d", (int) $options['last_group_id'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				if ( $exists ) {
 					return (int) $exists;
 				}
 			}
 		}
 
-		$first = $wpdb->get_var( "SELECT id FROM {$table} ORDER BY id ASC LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return $first ? (int) $first : new WP_Error( 'mcr_group', 'No Redirection group found. Create one in Tools > Redirection.' );
+		$first = $wpdb->get_var( "SELECT id FROM {$wpdb->prefix}redirection_groups ORDER BY id ASC LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $first ? (int) $first : new WP_Error( 'webbame_mcr_group', 'No Redirection group found. Create one in Tools > Redirection.' );
 	}
 
 	/**

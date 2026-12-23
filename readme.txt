@@ -1,4 +1,4 @@
-=== Media Cleanup Redirect ===
+=== Webbame Media Cleanup for Redirection ===
 Stable tag: 1.0.5
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -9,7 +9,7 @@ Finds media by title pattern, detaches it, adds a 301 redirect through Redirecti
 
 == Description ==
 
-Media Cleanup Redirect finds media items by title pattern. It detaches each item from its parent post, creates a 301 redirect through the Redirection plugin, and deletes the item.
+Webbame Media Cleanup for Redirection finds media items by title pattern. It detaches each item from its parent post, creates a 301 redirect through the Redirection plugin, and deletes the item.
 
 Each run starts with a dry run. The plugin changes media only after you confirm.
 
@@ -21,11 +21,11 @@ Each run starts with a dry run. The plugin changes media only after you confirm.
 
 == Installation ==
 
-1. Copy the `media-cleanup-redirect` folder to `/wp-content/plugins/`.
-2. Activate Media Cleanup Redirect in the Plugins page.
+1. Copy the `webbame-media-cleanup-for-redirection` folder to `/wp-content/plugins/`.
+2. Activate Webbame Media Cleanup for Redirection in the Plugins page.
 3. Go to Tools > Media Cleanup to preview and apply a run.
 
 == WP-CLI ==
 
-Run `wp mcr clean "<pattern>" --to=<url>` to preview matching media.
+Run `wp webbame-mcr clean "<pattern>" --to=<url>` to preview matching media.
 Add `--execute` to apply the changes.

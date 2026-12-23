@@ -19,9 +19,10 @@ jobs:
       - name: Build and verify ZIP
         run: |
           set -eu
-          mkdir -p package/media-cleanup-redirect/includes
-          cp media-cleanup-redirect.php README.md readme.txt LICENSE package/media-cleanup-redirect/
-          cp includes/*.php package/media-cleanup-redirect/includes/
+          mkdir -p package/webbame-media-cleanup-for-redirection/includes package/webbame-media-cleanup-for-redirection/assets
+          cp webbame-media-cleanup-for-redirection.php README.md readme.txt LICENSE package/webbame-media-cleanup-for-redirection/
+          cp includes/*.php package/webbame-media-cleanup-for-redirection/includes/
+          cp assets/*.js package/webbame-media-cleanup-for-redirection/assets/
           if [ "$GITHUB_EVENT_NAME" = push ] && [[ "$GITHUB_REF" == refs/tags/* ]]; then
             case "$GITHUB_REF_NAME" in
               v[0-9]*) version="${GITHUB_REF_NAME#v}" ;;
@@ -30,29 +31,29 @@ jobs:
             case "$version" in
               *[!0-9A-Za-z.+_-]*) echo "Release tag contains invalid version characters." >&2; exit 1 ;;
             esac
-            plugin=package/media-cleanup-redirect/media-cleanup-redirect.php
-            readme=package/media-cleanup-redirect/readme.txt
+            plugin=package/webbame-media-cleanup-for-redirection/webbame-media-cleanup-for-redirection.php
+            readme=package/webbame-media-cleanup-for-redirection/readme.txt
             if [ "$(grep -c '^ \* Version: ' "$plugin" || true)" -ne 1 ] ||
-               [ "$(grep -c "^define( 'MCR_VERSION', '[^']*' );$" "$plugin" || true)" -ne 1 ] ||
+               [ "$(grep -c "^define( 'WEBBAME_MCR_VERSION', '[^']*' );$" "$plugin" || true)" -ne 1 ] ||
                [ "$(grep -c '^Stable tag: ' "$readme" || true)" -ne 1 ]; then
-              echo "Expected one plugin version header, MCR_VERSION definition, and readme stable tag." >&2
+              echo "Expected one plugin version header, WEBBAME_MCR_VERSION definition, and readme stable tag." >&2
               exit 1
             fi
             sed -i \
               -e "s/^ \* Version: .*/ * Version:     $version/" \
-              -e "s/^define( 'MCR_VERSION', '[^']*' );$/define( 'MCR_VERSION', '$version' );/" \
+              -e "s/^define( 'WEBBAME_MCR_VERSION', '[^']*' );$/define( 'WEBBAME_MCR_VERSION', '$version' );/" \
               -e "s/^Stable tag: .*/Stable tag: $version/" \
               "$plugin" "$readme"
           fi
           cd package
-          zip -qr ../media-cleanup-redirect.zip media-cleanup-redirect
+          zip -qr ../webbame-media-cleanup-for-redirection.zip webbame-media-cleanup-for-redirection
           cd ..
-          unzip -t media-cleanup-redirect.zip
+          unzip -t webbame-media-cleanup-for-redirection.zip
 
       - uses: actions/upload-artifact@v7
         with:
-          name: media-cleanup-redirect
-          path: media-cleanup-redirect.zip
+          name: webbame-media-cleanup-for-redirection
+          path: webbame-media-cleanup-for-redirection.zip
           if-no-files-found: error
 
   release:
@@ -64,10 +65,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: media-cleanup-redirect
+          name: webbame-media-cleanup-for-redirection
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" media-cleanup-redirect.zip --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" webbame-media-cleanup-for-redirection.zip --verify-tag --generate-notes

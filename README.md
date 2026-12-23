@@ -1,4 +1,4 @@
-# Media Cleanup Redirect
+# Webbame Media Cleanup for Redirection
 
 Finds media by **title** (the media friendly name, not the file name), detaches it from its parent post, adds a 301 redirect to a new URL with the [Redirection](https://wordpress.org/plugins/redirection/) plugin, and deletes the media.
 
@@ -26,7 +26,7 @@ The redirect is created before the deletion because the web server serves existi
 
 ## Install
 
-Copy the `media-cleanup-redirect` folder to `wp-content/plugins/` and activate it.
+Copy the `webbame-media-cleanup-for-redirection` folder to `wp-content/plugins/` and activate it.
 
 ## Releases
 
@@ -37,7 +37,7 @@ To publish a release, push a new tag such as `v1.0.0`. The workflow builds a ZIP
 ## WP-CLI
 
 ```
-wp mcr clean "<pattern>" --to=<url> [--mime=<mime>] [--group=<id>] [--exclude=<ids>] [--skip-attachment-page] [--keep-media] [--execute] [--yes]
+wp webbame-mcr clean "<pattern>" --to=<url> [--mime=<mime>] [--group=<id>] [--exclude=<ids>] [--skip-attachment-page] [--keep-media] [--execute] [--yes]
 ```
 
 | Option | Meaning |
@@ -53,10 +53,10 @@ wp mcr clean "<pattern>" --to=<url> [--mime=<mime>] [--group=<id>] [--exclude=<i
 
 ```
 # Dry-run
-wp mcr clean "catalogo wedding" --to=https://example.com/new-catalogo --mime=application/pdf
+wp webbame-mcr clean "catalogo wedding" --to=https://example.com/new-catalogo --mime=application/pdf
 
 # Apply
-wp mcr clean "catalogo wedding" --to=https://example.com/new-catalogo --mime=application/pdf --execute
+wp webbame-mcr clean "catalogo wedding" --to=https://example.com/new-catalogo --mime=application/pdf --execute
 ```
 
 ## Admin page
@@ -69,7 +69,7 @@ Go to **Tools > Media Cleanup**. Fill in the form and click **Preview (dry-run)*
 
 ```
 dev/setup.sh        # starts WordPress at http://localhost:8089 (admin / admin), installs Redirection and Plugin Check, adds sample PDFs
-docker compose -f dev/docker-compose.yml run --rm cli wp mcr clean "catalogo wedding" --to=https://example.com/new
+docker compose -f dev/docker-compose.yml run --rm cli wp webbame-mcr clean "catalogo wedding" --to=https://example.com/new
 dev/setup.sh down   # removes the containers and data
 ```
 
@@ -90,10 +90,14 @@ docker compose -f dev/docker-compose.yml run --rm cli wp plugin activate plugin-
 Run the static and runtime checks:
 
 ```
-docker compose -f dev/docker-compose.yml run --rm cli wp plugin check media-cleanup-redirect --require=wp-content/plugins/plugin-check/cli.php --exclude-directories=dev
+docker compose -f dev/docker-compose.yml run --rm cli wp plugin check webbame-media-cleanup-for-redirection --require=wp-content/plugins/plugin-check/cli.php --exclude-directories=dev
 ```
 
 The `--require` option enables runtime checks. The command excludes `dev/` because release packages do not contain it. Warnings for `.github` and `AGENTS.md` also apply only to the source tree.
+
+For submission, download the installable ZIP from the release workflow and check that package with Plugin Check. Do not upload a ZIP of the repository. The repository includes development files that are not permitted in a plugin submission.
+
+Plugin Check also reports direct database reads in the plugin. These reads match media titles and access Redirection tables. The plugin does not cache them, so each run uses current data.
 
 Fix all errors and review all warnings. Plugin Check can return exit status zero even when it reports errors. Read the output before you submit a change.
 

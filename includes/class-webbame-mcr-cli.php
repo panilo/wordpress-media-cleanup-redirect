@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Cleans up media matching a title pattern.
  */
-class MCR_CLI {
+class WEBBAME_MCR_CLI {
 
 	/**
 	 * Detaches media matching a title pattern, redirects it to a new URL and deletes it.
@@ -44,17 +44,17 @@ class MCR_CLI {
 	 * ## EXAMPLES
 	 *
 	 *     # Preview
-	 *     wp mcr clean "catalogo wedding" --to=https://example.com/new-catalogo --mime=application/pdf
+	 *     wp webbame-mcr clean "catalogo wedding" --to=https://example.com/new-catalogo --mime=application/pdf
 	 *
 	 *     # Apply
-	 *     wp mcr clean "catalogo wedding" --to=https://example.com/new-catalogo --execute
+	 *     wp webbame-mcr clean "catalogo wedding" --to=https://example.com/new-catalogo --execute
 	 *
 	 * @when after_wp_load
 	 */
 	public function clean( $args, $assoc_args ) {
 		$execute = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'execute', false );
 
-		$plan = MCR_Core::build_plan(
+		$plan = WEBBAME_MCR_Core::build_plan(
 			$args[0],
 			WP_CLI\Utils\get_flag_value( $assoc_args, 'to', '' ),
 			array(
@@ -101,7 +101,7 @@ class MCR_CLI {
 			WP_CLI::confirm( sprintf( 'This will permanently delete %d media item(s). Continue?', count( $plan['items'] ) ), $assoc_args );
 		}
 
-		$results = MCR_Core::execute( $plan );
+		$results = WEBBAME_MCR_Core::execute( $plan );
 		if ( is_wp_error( $results ) ) {
 			WP_CLI::error( $results->get_error_message() );
 		}
